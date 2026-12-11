@@ -1,5 +1,7 @@
 #include "matrix.h"
 
+namespace neural_network {
+
 Matrix::Matrix(int r, int c) : rows(r), cols(c), data(r, std::vector<double>(c, 0.0)) {}
 
 void Matrix::FillRandom() {
@@ -99,6 +101,20 @@ void Matrix::applySigmoid()
     }
 }
 
+void Matrix::softmax() {
+    for (int i = 0; i < rows; ++i) {
+        double maxVal = *std::max_element(data[i].begin(), data[i].end());
+        double sumExp = 0.0;
+        for (int j = 0; j < cols; ++j) {
+            data[i][j] = std::exp(data[i][j] - maxVal); // Subtract max for numerical stability
+            sumExp += data[i][j];
+        }
+        for (int j = 0; j < cols; ++j) {
+            data[i][j] /= sumExp;
+        }
+    }
+}
+
 std::string Matrix::toString() const {
     std::string result;
     
@@ -110,4 +126,6 @@ std::string Matrix::toString() const {
         result += "]\n";
     }
     return result;
+}
+
 }

@@ -1,9 +1,11 @@
 #pragma once
-
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <stdexcept>
 #include <string> 
+
+namespace neural_network {
 
 struct Matrix {
     int rows;
@@ -26,6 +28,9 @@ struct Matrix {
 
     void relu();
     void applySigmoid();
+    void softmax();
 
     std::string toString() const;
 };
+
+}
