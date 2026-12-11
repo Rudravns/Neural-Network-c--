@@ -18,14 +18,6 @@ void Matrix::Empty() {
     }
 }
 
-void Matrix::applySigmoid() {
-    for (int i = 0; i < rows; ++i) {
-        for (int j = 0; j < cols; ++j) {
-            data[i][j] = 1.0 / (1.0 + std::exp(-data[i][j]));
-        }
-    }
-}
-
 void Matrix::add(const Matrix& other) {
     if (rows != other.rows || cols != other.cols) {
         throw std::invalid_argument("Matrix dimensions must match for addition.");
@@ -85,4 +77,37 @@ void Matrix::transpose() {
     }
     data = transposed;
     std::swap(rows, cols);
+}
+
+
+void Matrix::relu() {
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            data[i][j] = std::max(0.0, data[i][j]);
+        }
+    }
+}
+
+void Matrix::applySigmoid()
+{
+    for (int i = 0; i < rows; ++i)
+    {
+        for (int j = 0; j < cols; ++j)
+        {
+            data[i][j] = 1.0 / (1.0 + std::exp(-data[i][j]));
+        }
+    }
+}
+
+std::string Matrix::toString() const {
+    std::string result;
+    
+    for (const auto& row : data) {
+        result += "[ ";
+        for (const auto& val : row) {
+            result += std::to_string(val) + " ";
+        }
+        result += "]\n";
+    }
+    return result;
 }

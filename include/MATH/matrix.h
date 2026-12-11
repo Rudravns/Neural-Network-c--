@@ -1,6 +1,9 @@
+#pragma once
+
 #include <cmath>
 #include <vector>
 #include <stdexcept>
+#include <string> 
 
 struct Matrix {
     int rows;
@@ -13,9 +16,6 @@ struct Matrix {
     void FillRandom();
     void Empty();
 
-    // Function to apply the sigmoid activation function to each element
-    void applySigmoid();
-
     void add(const Matrix& other);
     void subtract(const Matrix &other);
 
@@ -23,4 +23,9 @@ struct Matrix {
     void multiply(const double scalar);
 
     void transpose();
+
+    void relu();
+    void applySigmoid();
+
+    std::string toString() const;
 };
