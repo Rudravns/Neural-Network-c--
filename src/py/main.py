@@ -29,6 +29,7 @@ GRAY = (110, 115, 125)
 ACCENT = (80, 170, 255)
 GREEN = (70, 210, 130)
 
+
 # ---------------- MODEL ----------------
 
 config = nn.NNConfig()
@@ -61,7 +62,7 @@ class DrawingCanvas:
         gy = (my - GRID_Y) // CELL_SIZE
 
         if 0 <= gx < GRID_SIZE and 0 <= gy < GRID_SIZE:
-            # Brush
+
             for dx, dy in [
                 (0, 0),
                 (1, 0),
@@ -69,6 +70,7 @@ class DrawingCanvas:
                 (0, 1),
                 (0, -1)
             ]:
+
                 x, y = gx + dx, gy + dy
 
                 if 0 <= x < GRID_SIZE and 0 <= y < GRID_SIZE:
@@ -108,7 +110,6 @@ class DrawingCanvas:
         )
 
     def get_input(self):
-        # Flatten 28x28 into 784 values.
         return self.pixels.flatten().tolist()
 
 
@@ -145,9 +146,14 @@ def draw_predictions(screen, result, prediction):
 
     screen.blit(title, (520, 100))
 
+    maximum = max(
+        max(abs(float(v)) for v in result[0]),
+        1e-8
+    )
+
     for i, value in enumerate(result[0]):
 
-        y = 145 + i * 35
+        y = 145 + i * 27
 
         label = SMALL_FONT.render(
             str(i),
@@ -157,18 +163,21 @@ def draw_predictions(screen, result, prediction):
 
         screen.blit(label, (520, y))
 
+        # Background bar
         bar_rect = pygame.Rect(550, y, 250, 18)
 
-        pygame.draw.rect(screen, PANEL, bar_rect)
-
-        # Raw outputs are not probabilities.
-        # Scale bars only for visualization.
-        maximum = max(
-            max(abs(v) for v in result[0]),
-            1e-8
+        pygame.draw.rect(
+            screen,
+            PANEL,
+            bar_rect,
+            border_radius=4
         )
 
-        normalized = max(0.0, float(value) / maximum)
+        # Normalize output for visualization
+        normalized = max(
+            0.0,
+            min(1.0, float(value) / maximum)
+        )
 
         width = int(250 * normalized)
 
@@ -182,27 +191,82 @@ def draw_predictions(screen, result, prediction):
         )
 
 
+# ---------------- SCALING ----------------
+
+def get_viewport(window_size):
+
+    window_width, window_height = window_size
+
+    # Preserve original aspect ratio
+    scale = min(
+        window_width / WIDTH,
+        window_height / HEIGHT
+    )
+
+    scaled_width = int(WIDTH * scale)
+    scaled_height = int(HEIGHT * scale)
+
+    # Center application inside window
+    offset_x = (window_width - scaled_width) // 2
+    offset_y = (window_height - scaled_height) // 2
+
+    return (
+        scale,
+        offset_x,
+        offset_y,
+        scaled_width,
+        scaled_height
+    )
+
+
+def to_virtual(pos, window_size):
+
+    scale, offset_x, offset_y, _, _ = get_viewport(window_size)
+
+    # Ignore mouse positions outside the application
+    virtual_x = int((pos[0] - offset_x) / scale)
+    virtual_y = int((pos[1] - offset_y) / scale)
+
+    return virtual_x, virtual_y
+
+
 # ---------------- MAIN ----------------
 
 def main():
 
     pygame.init()
 
-    screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("C++ Neural Network - MNIST")
+    # Resizable window
+    window = pygame.display.set_mode(
+        (WIDTH, HEIGHT),
+        pygame.RESIZABLE
+    )
+
+    pygame.display.set_caption(
+        "C++ Neural Network - MNIST"
+    )
+
+    # Fixed virtual resolution
+    screen = pygame.Surface((WIDTH, HEIGHT))
 
     clock = pygame.time.Clock()
 
     global FONT, SMALL_FONT
 
-    FONT = pygame.font.SysFont("Arial", 23, bold=True)
-    SMALL_FONT = pygame.font.SysFont("Arial", 17)
+    FONT = pygame.font.SysFont(
+        "Arial", 23, bold=True
+    )
+
+    SMALL_FONT = pygame.font.SysFont(
+        "Arial", 17
+    )
 
     canvas = DrawingCanvas()
 
     prediction = None
     result = None
 
+    # Buttons
     clear_button = pygame.Rect(50, 510, 140, 45)
     predict_button = pygame.Rect(210, 510, 140, 45)
 
@@ -210,23 +274,45 @@ def main():
 
     while running:
 
-        mouse_pos = pygame.mouse.get_pos()
+        window_size = window.get_size()
+
+        mouse_pos = to_virtual(
+            pygame.mouse.get_pos(),
+            window_size
+        )
 
         for event in pygame.event.get():
 
             if event.type == pygame.QUIT:
                 running = False
 
+            # Window resize
+            if event.type == pygame.VIDEORESIZE:
+
+                window = pygame.display.set_mode(
+                    event.size,
+                    pygame.RESIZABLE
+                )
+
+            # Mouse clicks
             if event.type == pygame.MOUSEBUTTONDOWN:
 
                 if event.button == 1:
 
-                    if clear_button.collidepoint(mouse_pos):
+                    pos = to_virtual(
+                        event.pos,
+                        window.get_size()
+                    )
+
+                    # Clear button
+                    if clear_button.collidepoint(pos):
+
                         canvas.clear()
                         prediction = None
                         result = None
 
-                    elif predict_button.collidepoint(mouse_pos):
+                    # Predict button
+                    elif predict_button.collidepoint(pos):
 
                         input_data = [canvas.get_input()]
 
@@ -234,15 +320,25 @@ def main():
 
                         prediction = max(
                             range(len(result[0])),
-                            key=lambda i: result[0][i] # pyright: ignore[reportOptionalSubscript]
+                            key=lambda i: result[0][i]
                         )
 
+            # Drawing
             if event.type == pygame.MOUSEMOTION:
 
                 if pygame.mouse.get_pressed()[0]:
-                    if not clear_button.collidepoint(mouse_pos) and \
-                       not predict_button.collidepoint(mouse_pos):
-                        canvas.draw(mouse_pos)
+
+                    pos = to_virtual(
+                        event.pos,
+                        window.get_size()
+                    )
+
+                    if not clear_button.collidepoint(pos) and \
+                       not predict_button.collidepoint(pos):
+
+                        canvas.draw(pos)
+
+        # ---------------- RENDER ----------------
 
         screen.fill(BG)
 
@@ -263,7 +359,7 @@ def main():
 
         screen.blit(subtitle, (50, 70))
 
-        # Canvas
+        # Drawing canvas
         canvas.draw_grid(screen)
 
         # Buttons
@@ -281,51 +377,67 @@ def main():
             mouse_pos
         )
 
-        # Prediction
+        # Output neurons
+        if result is not None:
+            draw_predictions(
+                screen,
+                result,
+                prediction
+            )
+
+        # Prediction panel
         pygame.draw.rect(
             screen,
             PANEL,
-            (500, 400, 300, 110),
+            (500, 435, 300, 75),
             border_radius=10
         )
 
         screen.blit(
             FONT.render("Prediction", True, WHITE),
-            (520, 415)
+            (520, 455)
         )
 
-        if prediction is not None:
+        digit = pygame.font.SysFont(
+            "Arial", 40, bold=True
+        )
 
-            digit = pygame.font.SysFont(
-                "Arial", 55, bold=True
-            )
-
-            screen.blit(
-                digit.render(str(prediction), True, GREEN),
-                (700, 425)
-            )
-
-        else:
-
-            screen.blit(
-                FONT.render("--", True, GRAY),
-                (700, 435)
-            )
-
-        if result is not None:
-            draw_predictions(screen, result, prediction)
-
-        # Footer
         screen.blit(
-            SMALL_FONT.render(
-                "Random weights - model is not trained yet",
-                True,
-                (240, 170, 90)
-            ),
-            (400, 550)
+            digit.render(str(prediction), True, GREEN),
+            (700, 445)
+        )
+
+    
+
+        # ---------------- SCALE TO WINDOW ----------------
+
+        window_size = window.get_size()
+
+        (
+            scale,
+            offset_x,
+            offset_y,
+            scaled_width,
+            scaled_height
+        ) = get_viewport(window_size)
+
+        # Fill unused space
+        window.fill(BG)
+
+        # Scale while preserving aspect ratio
+        scaled_surface = pygame.transform.smoothscale(
+            screen,
+            (scaled_width, scaled_height)
+        )
+
+        # Center the application
+        window.blit(
+            scaled_surface,
+            (offset_x, offset_y)
         )
 
         pygame.display.flip()
+
         clock.tick(FPS)
 
     pygame.quit()

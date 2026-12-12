@@ -11,6 +11,7 @@ Set-Location -LiteralPath $PSScriptRoot
 
 if ($Clean) {
     Remove-Item -LiteralPath "NN.exe" -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath "NN" -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath "NN.pdb" -Force -ErrorAction SilentlyContinue
     Write-Host "Clean complete." -ForegroundColor Green
     exit 0
@@ -23,8 +24,9 @@ if (-not $compiler) {
 }
 
 $sourceFiles = @(
-    Get-ChildItem -Path "src" -Filter "*.cpp" -Recurse -File |
-        Sort-Object FullName
+    (Join-Path $PSScriptRoot "src/cpp/main.cpp"),
+    (Join-Path $PSScriptRoot "src/cpp/MATH/matrix.cpp"),
+    (Join-Path $PSScriptRoot "src/cpp/Model/model.cpp")
 )
 
 if ($sourceFiles.Count -eq 0) {
@@ -50,7 +52,8 @@ foreach ($directory in $includeDirectories) {
 }
 
 $compilerArguments += @($sourceFiles | ForEach-Object { $_.FullName })
-$compilerArguments += @("-o", "NN.exe")
+$executableName = if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) { "NN.exe" } else { "NN" }
+$compilerArguments += @("-o", $executableName)
 
 Write-Host "Building NN.exe..." -ForegroundColor Cyan
 
@@ -61,7 +64,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-Write-Host "Build successful: $((Resolve-Path "NN.exe").Path)" -ForegroundColor Green
+Write-Host "Build successful: $((Resolve-Path $executableName).Path)" -ForegroundColor Green
 
 if ($NoRun) {
     exit 0
@@ -69,7 +72,7 @@ if ($NoRun) {
 
 Write-Host ""
 Write-Host "Running NN.exe..." -ForegroundColor Cyan
-& (Join-Path $PSScriptRoot "NN.exe")
+& (Join-Path $PSScriptRoot $executableName)
 
 $runExitCode = $LASTEXITCODE
 if ($runExitCode -ne 0) {

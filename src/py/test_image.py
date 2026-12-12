@@ -18,30 +18,55 @@ def load_mnist_images(file_path: Path):
 
     return images
 
+def load_mnist_labels(file_path: Path):
+    with open(file_path, "rb") as file:
+        magic, num_labels = struct.unpack(">II", file.read(8))
+
+        if magic != 2049:
+            raise ValueError("Invalid MNIST label file.")
+
+        labels = np.frombuffer(file.read(), dtype=np.uint8)
+
+    return labels
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--index",
-        type=int,
-        default=0,
-        help="Which image to display"
-    )
-    args = parser.parse_args()
+    arg  =20
 
-    image_path = Path(
-        r"C:\Users\kumar1272\Neural Network c++\Dataset\MNIST\t10k-images-idx3-ubyte\t10k-images-idx3-ubyte"
-    )
+    project_root = Path(__file__).resolve().parents[2]
+    candidates = [
+        project_root / "Dataset" / "MNIST" / "t10k-images.idx3-ubyte",
+        project_root / "Dataset" / "MNIST"
+        / "t10k-images-idx3-ubyte"
+        / "t10k-images-idx3-ubyte",
+    ]
+    candidates_labels = [
+            project_root / "Dataset" / "MNIST" / "t10k-labels.idx1-ubyte",
+            project_root / "Dataset" / "MNIST"
+            / "t10k-labels-idx1-ubyte"
+            / "t10k-labels-idx1-ubyte",
+        ]
+    image_path = next((path for path in candidates if path.is_file()), None)
+    label_path = next((path for path in candidates_labels if path.is_file()), None)
+    if image_path is None:
+        raise FileNotFoundError(
+            "MNIST test images were not found. Place t10k-images.idx3-ubyte "
+            "under Dataset/MNIST/."
+        )
+
+    if label_path is None:
+        raise FileNotFoundError(
+            "MNIST test labels were not found. Place t10k-labels.idx1-ubyte "
+            "under Dataset/MNIST/."
+        )
 
     images = load_mnist_images(image_path)
+    labels = load_mnist_labels(label_path)
+    
 
-    if not 0 <= args.index < len(images):
-        parser.error(f"Index must be between 0 and {len(images) - 1}")
-
-    image = images[args.index]
+    image = images[arg]
 
     plt.imshow(image, cmap="gray")
-    plt.title(f"MNIST Image #{args.index}")
+    plt.title(f"label: {labels[arg]}")
     plt.axis("off")
     plt.show()
 

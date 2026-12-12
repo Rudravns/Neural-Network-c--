@@ -1,0 +1,35 @@
+# Build output
+/build/
+/cmake-build-*/
+/NN
+/NN.exe
+/NN.pdb
+/neural_network_cpp*.pyd
+/neural_network_cpp*.so
+/neural_network_cpp*.dylib
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

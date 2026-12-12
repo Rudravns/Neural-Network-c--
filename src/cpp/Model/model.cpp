@@ -7,6 +7,11 @@ Model::Model(NNConfig cfg)
       weightsOutput(cfg.hidden_size, cfg.output_size),
       biasOutput(1, cfg.output_size)
 {
+    if (cfg.input_size <= 0 || cfg.hidden_size <= 0 ||
+        cfg.num_hidden_layers <= 0 || cfg.output_size <= 0) {
+        throw std::invalid_argument("Network dimensions must be positive.");
+    }
+
     for (int i = 0; i < cfg.num_hidden_layers; ++i) 
     {
         int inputDim = (i == 0)? cfg.input_size: cfg.hidden_size; //check if its the first layer or not
@@ -31,7 +36,7 @@ void Model::forward(const Matrix &input)
     Matrix current = input;
 
     // Hidden layers
-    for (int i = 0; i < weightsHidden.size(); ++i)
+    for (std::size_t i = 0; i < weightsHidden.size(); ++i)
     {
         current.multiply(weightsHidden[i]);
         current.add(biasesHidden[i]);

@@ -63,6 +63,10 @@ PYBIND11_MODULE(neural_network_cpp, module)
                 if (cols == 0) {
                     throw std::invalid_argument("Input matrix rows cannot be empty.");
                 }
+                if (cols != model.config.input_size) {
+                    throw std::invalid_argument(
+                        "Input width must match NNConfig.input_size.");
+                }
 
                 neural_network::Matrix input(rows, cols);
                 input.data = inputData;

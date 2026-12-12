@@ -3,6 +3,7 @@ project(neural_network_cpp LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
 
@@ -31,17 +32,6 @@ if(MINGW)
         -static-libgcc
         -static-libstdc++
     )
-    get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
-    set(WINPTHREAD_DLL "${MINGW_BIN_DIR}/libwinpthread-1.dll")
-    if(EXISTS "${WINPTHREAD_DLL}")
-        add_custom_command(TARGET neural_network_cpp POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${WINPTHREAD_DLL}"
-                "$<TARGET_FILE_DIR:neural_network_cpp>/libwinpthread-1.dll"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${WINPTHREAD_DLL}"
-                "${CMAKE_SOURCE_DIR}/libwinpthread-1.dll"
-        )
-    endif()
 endif()
+
 

@@ -2,7 +2,12 @@
 
 namespace neural_network {
 
-Matrix::Matrix(int r, int c) : rows(r), cols(c), data(r, std::vector<double>(c, 0.0)) {}
+Matrix::Matrix(int r, int c) : rows(r), cols(c) {
+    if (r <= 0 || c <= 0) {
+        throw std::invalid_argument("Matrix dimensions must be positive.");
+    }
+    data = std::vector<std::vector<double>>(r, std::vector<double>(c, 0.0));
+}
 
 void Matrix::FillRandom() {
     for (int i = 0; i < rows; ++i) {
@@ -21,12 +26,13 @@ void Matrix::Empty() {
 }
 
 void Matrix::add(const Matrix& other) {
-    if (rows != other.rows || cols != other.cols) {
+    const bool isBiasRow = other.rows == 1 && other.cols == cols;
+    if (!isBiasRow && (rows != other.rows || cols != other.cols)) {
         throw std::invalid_argument("Matrix dimensions must match for addition.");
     }
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < cols; ++j) {
-            data[i][j] += other.data[i][j];
+            data[i][j] += isBiasRow ? other.data[0][j] : other.data[i][j];
         }
     }
 }
