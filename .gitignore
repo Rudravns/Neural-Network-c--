@@ -33,3 +33,6 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Generated image output
+/test_image_output.png

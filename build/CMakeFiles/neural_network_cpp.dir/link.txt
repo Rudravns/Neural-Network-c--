@@ -1,3 +1,0 @@
-C:\Users\kumar1272\cpp\mingw64\bin\cmake.exe -E rm -f CMakeFiles\neural_network_cpp.dir/objects.a
-C:\Users\kumar1272\cpp\mingw64\bin\ar.exe qc CMakeFiles\neural_network_cpp.dir/objects.a @CMakeFiles\neural_network_cpp.dir\objects1.rsp
-C:\Users\kumar1272\cpp\mingw64\bin\c++.exe -shared -static-libgcc -static-libstdc++ -o neural_network_cpp.cp313-win_amd64.pyd -Wl,--major-image-version,0,--minor-image-version,0 -Wl,--whole-archive CMakeFiles\neural_network_cpp.dir/objects.a -Wl,--no-whole-archive @CMakeFiles\neural_network_cpp.dir\linkLibs.rsp
