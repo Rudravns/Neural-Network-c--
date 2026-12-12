@@ -11,9 +11,9 @@ Set-Location -LiteralPath $PSScriptRoot
 
 if ($Clean) {
     Remove-Item -LiteralPath "build" -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath "neural_network_cpp.pyd" -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath "neural_network_cpp.so" -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath "neural_network_cpp.dylib" -Force -ErrorAction SilentlyContinue
+    Get-ChildItem -Path "python/neural_network" -Filter "_native*" -File -ErrorAction SilentlyContinue |
+        Remove-Item -Force
+    Remove-Item -LiteralPath "python/neural_network/libwinpthread-1.dll" -Force -ErrorAction SilentlyContinue
 }
 
 $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
@@ -44,30 +44,22 @@ if ($LASTEXITCODE -ne 0) {
     throw "C++ build failed."
 }
 
-$module = Get-ChildItem -Path "build" -File |
-    Where-Object { $_.Name -like "neural_network_cpp*.pyd" -or $_.Name -like "neural_network_cpp*.so" -or $_.Name -like "neural_network_cpp*.dylib" } |
+$module = Get-ChildItem -Path "python/neural_network" -Filter "_native*" -File -ErrorAction SilentlyContinue |
     Select-Object -First 1
-if (-not $module) {
-    $module = Get-ChildItem -Path "build" -Recurse -File |
-        Where-Object { $_.Name -like "neural_network_cpp*.pyd" -or $_.Name -like "neural_network_cpp*.so" -or $_.Name -like "neural_network_cpp*.dylib" } |
-        Select-Object -First 1
-}
 
 if (-not $module) {
     throw "Built Python module was not found."
 }
 
-if ($module.Name -like "*.pyd") {
-    $copyName = "neural_network_cpp.pyd"
-} elseif ($module.Name -like "*.dylib") {
-    $copyName = "neural_network_cpp.dylib"
-} else {
-    $copyName = "neural_network_cpp.so"
-}
-$copyTarget = Join-Path $PSScriptRoot $copyName
-Copy-Item -LiteralPath $module.FullName -Destination $copyTarget -Force
-Write-Host "Built module: $copyTarget" -ForegroundColor Green
+Write-Host "Built module: $($module.FullName)" -ForegroundColor Green
 
 if ($RunTest) {
-    & $python -c "import neural_network_cpp as nn; cfg=nn.NNConfig(); cfg.input_size=3; cfg.hidden_size=4; cfg.num_hidden_layers=1; cfg.output_size=2; model=nn.Model(cfg); print(model.forward([[1.0, 2.0, 3.0]]))"
+    $previousPythonPath = $env:PYTHONPATH
+    $env:PYTHONPATH = Join-Path $PSScriptRoot "python"
+    & $python -c "from neural_network import NNConfig, Model; cfg=NNConfig(input_size=3, hidden_size=4, num_hidden_layers=1, output_size=2); print(Model(cfg).forward([[1.0, 2.0, 3.0]]))"
+    $testExitCode = $LASTEXITCODE
+    $env:PYTHONPATH = $previousPythonPath
+    if ($testExitCode -ne 0) {
+        throw "Python module test failed."
+    }
 }

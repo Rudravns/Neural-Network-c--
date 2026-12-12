@@ -24,9 +24,9 @@ if (-not $compiler) {
 }
 
 $sourceFiles = @(
-    (Join-Path $PSScriptRoot "src/cpp/main.cpp"),
-    (Join-Path $PSScriptRoot "src/cpp/MATH/matrix.cpp"),
-    (Join-Path $PSScriptRoot "src/cpp/Model/model.cpp")
+    (Join-Path $PSScriptRoot "cpp/src/main.cpp"),
+    (Join-Path $PSScriptRoot "cpp/src/matrix.cpp"),
+    (Join-Path $PSScriptRoot "cpp/src/model.cpp")
 )
 
 if ($sourceFiles.Count -eq 0) {
@@ -51,7 +51,7 @@ foreach ($directory in $includeDirectories) {
     $compilerArguments += "-I$directory"
 }
 
-$compilerArguments += @($sourceFiles | ForEach-Object { $_.FullName })
+$compilerArguments += $sourceFiles
 $executableName = if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) { "NN.exe" } else { "NN" }
 $compilerArguments += @("-o", $executableName)
 

@@ -5,10 +5,10 @@ from pathlib import Path
 import pygame
 import numpy as np
 
-project_root = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(project_root))
+project_root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(project_root / "python"))
 
-import neural_network_cpp as nn  # type: ignore
+from neural_network import NNConfig, Model
 
 
 # ---------------- CONFIGURATION ----------------
@@ -32,14 +32,14 @@ GREEN = (70, 210, 130)
 
 # ---------------- MODEL ----------------
 
-config = nn.NNConfig()
-config.input_size = GRID_SIZE * GRID_SIZE
-config.hidden_size = 256
-config.num_hidden_layers = 2
-config.output_size = 10
-config.activation = "relu"
+config = NNConfig(
+    input_size=GRID_SIZE * GRID_SIZE,
+    hidden_size=256,
+    num_hidden_layers=2,
+    output_size=10,
+)
 
-model = nn.Model(config)
+model = Model(config)
 
 
 # ---------------- CANVAS ----------------
@@ -320,7 +320,7 @@ def main():
 
                         prediction = max(
                             range(len(result[0])),
-                            key=lambda i: result[0][i]
+                            key=lambda i: result[0][i] # pyright: ignore[reportOptionalSubscript]
                         )
 
             # Drawing

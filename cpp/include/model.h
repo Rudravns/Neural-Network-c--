@@ -1,7 +1,8 @@
 #pragma once
-#include "../MATH/matrix.h"
-#include "../config.h"
-#include "vector"
+
+#include "config.h"
+#include "matrix.h"
+#include <vector>
 
 namespace neural_network {
 

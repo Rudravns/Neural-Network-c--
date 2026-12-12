@@ -2,12 +2,12 @@
 #include <pybind11/stl.h>
 
 #include "config.h"
-#include "MATH/matrix.h"
-#include "Model/model.h"
+#include "matrix.h"
+#include "model.h"
 
 namespace py = pybind11;
 
-PYBIND11_MODULE(neural_network_cpp, module)
+PYBIND11_MODULE(_native, module)
 {
     module.doc() = "C++ neural network module";
 

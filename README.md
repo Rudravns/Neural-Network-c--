@@ -1,35 +1,59 @@
 # Neural Network C++
 
-A portable C++20 neural-network core with a Python/pybind11 module.
+A C++20 neural-network core exposed through a Python package.
+
+```text
+cpp/
+├── include/
+│   ├── model.h
+│   ├── matrix.h
+│   └── config.h
+├── src/
+└── bindings.cpp
+python/
+└── neural_network/
+    ├── __init__.py
+    ├── model.py
+    ├── config.py
+    ├── optimizers.py
+    ├── datasets.py
+    └── exceptions.py
+tests/
+examples/
+├── mnist.py
+└── test_image.py
+```
+
+The MNIST dataset remains in `Dataset/MNIST/`.
 
 ## Requirements
 
 - C++20 compiler
 - CMake 3.20 or newer
-- Python 3
+- Python 3.10 or newer
 
-## Python setup
-
-Install Python dependencies:
+Install the Python dependencies:
 
 ```text
 python -m pip install -r requirements.txt
 ```
 
-Build the module:
-
-Windows PowerShell:
+Build the native Python extension:
 
 ```text
-./build_python.ps1 -RunTest
+cmake -S . -B build -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')"
+cmake --build build --config Release
 ```
 
-Other PowerShell or CMake environments:
+On Windows PowerShell, use `./build_python.ps1 -RunTest`.
+
+The Python package lives under `python/`; add that directory to `PYTHONPATH`
+when using it outside the examples. The current native `Model` provides
+forward inference. `SGD`, `Adam`, and `AdamW` are reusable in-place NumPy optimizers;
+the C++ model does not yet expose training or parameter gradients.
+
+Run the unit tests from the project root:
 
 ```text
-cmake -S . -B build -DPython3_EXECUTABLE="$(which python)"
-cmake --build build
+python -m unittest discover -s tests
 ```
-
-The build creates the platform-specific Python module extension (`.pyd`,
-`.so`, or `.dylib`) and copies it into the project root.

@@ -7,6 +7,8 @@
 /neural_network_cpp*.pyd
 /neural_network_cpp*.so
 /neural_network_cpp*.dylib
+_native*.pyd
+/test_image_output.png
 *.dll
 *.o
 *.obj
